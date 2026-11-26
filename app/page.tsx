@@ -1,5 +1,5 @@
 import ProjectsGrid from "@/components/ProjectsGrid"
-import Link from "next/link"
+import SiteNav from "@/components/SiteNav"
 import DonateButton from "@/components/DonateButton"
 import { GridPattern } from "@/components/ui/grid-pattern"
 import VisitorCounter from "@/components/VisitorCounter"
@@ -32,14 +32,7 @@ export default async function Home() {
 
         <main className="relative z-10 w-full max-w-3xl flex flex-col pt-16 sm:pt-20 px-5 sm:px-8 mx-auto">
 
-          {/* Social links */}
-          <nav className="mb-3 flex items-center gap-5 font-[family-name:var(--font-geist-sans)] text-xs text-black dark:text-white animate-pop-in delay-1">
-            <a href="https://x.com/rishaan_j" target="_blank" className="nav-link">x/twitter</a>
-            <a href="https://www.linkedin.com/in/rishaan-jain-517b80275/" target="_blank" className="nav-link">linkedin</a>
-            <a href="https://github.com/RishaanJ" target="_blank" className="nav-link">github</a>
-            <Link href="/design" className="nav-link">design</Link>
-            <a href="mailto:rishaanjain188@gmail.com" className="nav-link ml-auto text-gray-400 dark:text-gray-600 hover:text-black dark:hover:text-white transition-colors">rishaanjain188@gmail.com</a>
-          </nav>
+          <div className="mb-3"><SiteNav /></div>
 
           <div className="animate-pop-in delay-2">
             <Greeting text={content.greeting} />

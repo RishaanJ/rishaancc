@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return [{ source: "/design", destination: "/bookshelf", permanent: true }]
+  },
 };
 
 export default nextConfig;
