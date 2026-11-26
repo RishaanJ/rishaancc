@@ -37,9 +37,6 @@ export async function POST(req: Request) {
   const ipWindow = await check(limiters.loginPerIp(), ip)
   if (!ipWindow.ok) return rateLimited(ipWindow.retryAfterSeconds)
 
-  const globalWindow = await check(limiters.loginGlobal(), "global")
-  if (!globalWindow.ok) return rateLimited(globalWindow.retryAfterSeconds)
-
   const contentLength = Number(req.headers.get("content-length") ?? "0")
   if (contentLength > MAX_BODY) {
     return NextResponse.json({ error: "Body too large" }, { status: 413 })
@@ -76,7 +73,7 @@ export async function POST(req: Request) {
   if (!globalMagic.ok) return rateLimited(globalMagic.retryAfterSeconds)
 
   const token = await createMagicToken(adminEmail)
-  const origin = new URL(req.url).origin
+  const origin = process.env.SITE_URL ?? "https://www.rishaan.cc"
   const link = `${origin}/api/admin/verify?token=${token}`
   const sent = await sendMagicLink({ to: adminEmail, link })
   if (!sent.ok) {

@@ -92,7 +92,7 @@ export async function PUT(
 
   await setSection(section, parsed.data as never)
   revalidatePath("/")
-  revalidatePath("/design")
+  revalidatePath("/bookshelf")
 
   return NextResponse.json({ ok: true })
 }

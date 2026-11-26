@@ -2,10 +2,11 @@ import type { NextRequest } from "next/server"
 
 export function getClientIp(req: NextRequest | Request): string {
   const headers = "headers" in req ? req.headers : new Headers()
-  const xff = headers.get("x-forwarded-for")
-  if (xff) return xff.split(",")[0].trim()
+  // Vercel sets x-real-ip itself; prefer it over the client-influenced XFF chain
   const real = headers.get("x-real-ip")
   if (real) return real
+  const xff = headers.get("x-forwarded-for")
+  if (xff) return xff.split(",")[0].trim()
   return "unknown"
 }
 
