@@ -9,6 +9,7 @@ export default function SiteNav({ showHome = false, showEmail = true, orientatio
       <a href="https://www.linkedin.com/in/rishaan-jain-517b80275/" target="_blank" rel="noreferrer" className="nav-link">linkedin</a>
       <a href="https://github.com/RishaanJ" target="_blank" rel="noreferrer" className="nav-link">github</a>
       <Link href="/bookshelf" className="nav-link">bookshelf</Link>
+      <Link href="/algorithms" className="nav-link">algorithms</Link>
       {showEmail && <a href="mailto:rishaanjain188@gmail.com" className="nav-link ml-auto text-gray-400 dark:text-gray-600 hover:text-black dark:hover:text-white transition-colors">rishaanjain188@gmail.com</a>}
     </nav>
   );
