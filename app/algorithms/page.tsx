@@ -52,6 +52,7 @@ export default function AlgorithmsPage() {
             <a href="#kalshi-weather" className="nav-link w-fit">01 · Kalshi weather market trader</a>
             <a href="#trench-bot" className="nav-link w-fit">02 · trench-bot: meme coin quant research</a>
             <a href="#turret-shooter" className="nav-link w-fit">03 · PID turret shooter (FRC)</a>
+            <a href="#pid-playground" className="nav-link w-fit">04 · PID Playground</a>
           </nav>
         </header>
 
@@ -323,6 +324,98 @@ export default function AlgorithmsPage() {
             <p>
               Small vision updates to the target speed don&apos;t reset that counter, so a jittery distance estimate can&apos;t keep the
               robot from ever shooting.
+            </p>
+          </Section>
+        </Project>
+
+        {/* ─────────────────────────── PID PLAYGROUND ─────────────────────────── */}
+        <Project
+          id="pid-playground"
+          index="04"
+          name="PID Playground"
+          tagline="A single-file, no-install simulator that teaches FRC students PID and CTRE Motion Magic: 12 levels where each one can only be beaten by the gain it teaches, a fault-diagnosis mode, and a sandbox that runs real DC-motor physics."
+          tags={["javascript", "canvas", "physics sim", "control theory", "zero dependencies"]}
+        >
+          <Section title="The controller">
+            <p>
+              Every level runs the same loop, with gains named after Phoenix 6 so the instincts carry straight over to a Talon FX. Feedback
+              terms react to error; feedforward terms predict the voltage the mechanism needs before any error exists:
+            </p>
+            <Tex block>{String.raw`V = \underbrace{k_P\,e + k_I\!\int\! e\,dt + k_D\,\frac{de}{dt}}_{\text{feedback}} \;+\; \underbrace{k_G\cos\theta + k_S\operatorname{sgn}(e) + k_V\,\omega}_{\text{feedforward}}, \qquad |V| \le 12`}</Tex>
+            <p>
+              The integral is clamped (anti-windup) and the derivative is a raw finite difference <Tex>{"(e_k - e_{k-1})/\\Delta t"}</Tex>, on
+              purpose: that&apos;s exactly what makes the noisy-encoder level teach that <Tex>{"k_D"}</Tex> amplifies noise.
+            </p>
+          </Section>
+
+          <Section title="Arm physics">
+            <p>The arm is a damped pendulum driven by the controller, integrated with semi-implicit Euler at the frame rate:</p>
+            <Tex block>{String.raw`J\,\ddot\theta = V - g_0\cos\theta - b\,\dot\theta, \qquad \omega_{k+1} = \omega_k + \ddot\theta\,\Delta t,\quad \theta_{k+1} = \theta_k + \omega_{k+1}\,\Delta t`}</Tex>
+            <p>
+              The target is 60°, deliberately not 90°. At vertical <Tex>{"\\cos\\theta = 0"}</Tex>, so gravity vanishes exactly at the setpoint
+              and the whole steady-state-error lesson disappears with it. Below vertical, pure <Tex>{"k_P"}</Tex> settles where its push equals
+              gravity, leaving a permanent gap:
+            </p>
+            <Tex block>{String.raw`k_P\,e_{ss} = g_0\cos\theta_{ss} \;\Rightarrow\; e_{ss} = \frac{g_0\cos\theta_{ss}}{k_P} \neq 0, \qquad \text{unless } k_G = g_0`}</Tex>
+            <p>
+              Other levels layer on what real hardware does: quantized + noisy encoders, stiction (the arm won&apos;t move until{" "}
+              <Tex>{"|V - g_0\\cos\\theta|"}</Tex> clears a threshold), a battery that sags from 12 V to 7 V past an output threshold, a game
+              piece that multiplies the load by 2.5× mid-run, and a defender shoving the arm every 1.5 s.
+            </p>
+          </Section>
+
+          <Section title="Motion Magic">
+            <p>
+              Step commands rail the motor, so one level unlocks a trapezoidal profile: the setpoint itself accelerates at <Tex>{"a"}</Tex>,
+              cruises at <Tex>{"v_c"}</Tex>, and starts braking exactly when it must to stop on target:
+            </p>
+            <Tex block>{String.raw`v_{\text{want}} = \operatorname{sgn}(r)\,\min\!\left(v_c,\; \sqrt{2a\,|r|}\right), \qquad |\Delta v| \le a\,\Delta t, \qquad r = \theta^* - \theta_{\text{profile}}`}</Tex>
+            <p>The PID then tracks the moving profile point instead of a cliff.</p>
+          </Section>
+
+          <Section title="Flywheel: why kP can't hold a speed">
+            <p>The flywheel is a first-order lag with gain <Tex>{"K"}</Tex> (RPM per volt) and time constant <Tex>{"\\tau"}</Tex>:</p>
+            <Tex block>{String.raw`\tau\,\dot\omega = K V - \omega \quad\Rightarrow\quad \omega_{ss} = K V`}</Tex>
+            <p>
+              Holding a speed needs a constant voltage <Tex>{"V = \\omega^*/K"}</Tex>, but proportional control only outputs voltage while there
+              is error. With P alone, <Tex>{"\\omega_{ss} = \\frac{K k_P}{1 + K k_P}\\,\\omega^*"}</Tex>, which is always short. Feedforward
+              supplies it directly: with <Tex>{"K = 415"}</Tex> RPM/V, 4000 RPM needs 9.64 V, so the ideal{" "}
+              <Tex>{"k_V = 2.41"}</Tex> V per 1000 RPM. The rapid-fire level then knocks ~350 RPM off per shot, so recovery time becomes cycle time.
+            </p>
+          </Section>
+
+          <Section title="Sandbox: real SI units">
+            <p>
+              The sandbox drops the tuned units and simulates an actual mechanism (arm or elevator, motor model and count, gear ratio, mass,
+              length or drum radius) on the standard brushed-DC torque curve, where back-EMF falls linearly with speed:
+            </p>
+            <Tex block>{String.raw`\tau_{\text{mech}} = N \cdot r \cdot \eta \cdot \tau_{\text{stall}}\left(\frac{V}{12} - \frac{r\,\omega}{\omega_{\text{free}}}\right)`}</Tex>
+            <p>Solving for the voltage that exactly cancels gravity gives each student&apos;s ideal feedforward from first principles:</p>
+            <Tex block>{String.raw`k_G = \frac{12\, m\, g\, L}{\tau_{\text{stall}}\, N\, r\, \eta}, \qquad k_V = \frac{12\, r}{\omega_{\text{free}}}`}</Tex>
+            <p>
+              Typing a name into the assignment box seeds a deterministic generator, so every student gets a different mechanism and the same
+              name always rebuilds the same one. With every gain at zero the motor gets exactly 0 V and the elevator falls at the terminal
+              velocity where back-EMF braking balances gravity, a property the test suite asserts across 40 random mechanisms.
+            </p>
+          </Section>
+
+          <Section title="Making it honest">
+            <p>
+              An Advanced panel adds a discrete control rate (200 / 50 Hz), sensor transport delay <Tex>{"y_k = \\theta_{k - d} + n_k"}</Tex>,
+              noise, stiction and gearbox backlash, where the load only follows once the slack is taken up:
+            </p>
+            <Tex block>{String.raw`\theta_{\text{load}} \leftarrow \begin{cases} \theta_m - \tfrac{\beta}{2} & \theta_m - \theta_{\text{load}} > \tfrac{\beta}{2} \\ \theta_m + \tfrac{\beta}{2} & \theta_{\text{load}} - \theta_m > \tfrac{\beta}{2} \\ \theta_{\text{load}} & \text{otherwise} \end{cases}`}</Tex>
+            <p>
+              Sweeping <Tex>{"k_P \\times k_D"}</Tex> on the same arm, the share of gain pairs that work drops from 45.7% (ideal) to 14.4% (50 Hz loop)
+              to 1.9% (plus delay, noise, backlash, stiction), a window about 24× smaller. Delay is the worst offender: a derivative acting
+              on stale measurements pumps energy in rather than damping it.
+            </p>
+          </Section>
+
+          <Section title="Verified winnable">
+            <p>
+              Node scripts mirror the simulation exactly and brute-force candidate tunings against every level, asserting each one is
+              winnable <em>and</em> winnable by the intended gain. A level with no winners is a bug.
             </p>
           </Section>
         </Project>
