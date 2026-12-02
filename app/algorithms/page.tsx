@@ -46,8 +46,7 @@ export default function AlgorithmsPage() {
         <header className="mt-14">
           <h1 className="text-3xl font-semibold tracking-[-0.05em] text-black dark:text-white">algorithms</h1>
           <p className="mt-3 text-sm leading-relaxed text-gray-500">
-            Trading research and control systems I&apos;ve built, with the math written out. The trading work is paper-traded or
-            backtested: no strategy on this page has a private key, and the honest results are included, including the ones that lost.
+            Trading research and control systems I&apos;ve built, with the math written out.
           </p>
           <nav className="mt-6 flex flex-col gap-1.5 text-sm">
             <a href="#kalshi-weather" className="nav-link w-fit">01 · Kalshi weather market trader</a>
